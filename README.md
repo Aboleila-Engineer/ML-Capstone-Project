@@ -1,101 +1,57 @@
-# Machine Learning Capstone Project
+# ML-Capstone-Project: Chronic Kidney Disease (CKD)
 
-**Regression · Classification · Clustering on the California Housing Dataset**
+Machine Learning (AIN3101), Badr University in Assiut.
+**Team:** Saad Fakry, Riyad Mohamed, Eyad Mohamed
 
-| | |
-|---|---|
-| **Student** | Saad Fakry Saad |
-| **Major** | Computer Science (CS) |
-| **Supervisor** | Dr. Abdelrahman Haidar |
-| **University** | Badr University in Assiut – Faculty of Artificial Intelligence & Data Management |
-| **GitHub** | [Aboleila-Engineer](https://github.com/Aboleila-Engineer) |
+One real clinical dataset (CKD, UCI repository, 400 patients, 24 features) is used for the three tasks required by the project manual:
 
-## Quick Links
+| Task | Model | Target | Main result (test set) |
+|---|---|---|---|
+| Regression | Linear Regression | haemoglobin (`hemo`) | RMSE 1.68 g/dL, R² 0.75 |
+| Classification | Logistic Regression | `class` (CKD yes/no) | Accuracy 98.75%, recall 0.98, FN = 1 |
+| Clustering | K-Means (K = 2) | none | Silhouette 0.238, 85.8% agreement with diagnosis |
 
-- 📄 **Final report:** [project_report_machine.pdf](project_report_machine.pdf)
-- 📓 **Google Colab notebook:** [Open in Colab](https://colab.research.google.com/drive/1pXIdQXmVC2CWclSmOsrkLcm6-CwGs_iM?usp=sharing)
-- 📓 **Local notebook:** [ML_Capstone_Project.ipynb](ML_Capstone_Project.ipynb)
+## Links
+- **Final report:** [project_report.pdf](project_report.pdf)
+- **Notebook (Colab):** https://colab.research.google.com/github/Aboleila-Engineer/ML-Capstone-Project/blob/main/notebooks/ML_Capstone_Notebook.ipynb
+  (replace `Aboleila-Engineer` with your GitHub username)
 
-## Project Overview
-
-This project covers the full machine learning pipeline: data loading, cleaning, EDA, preprocessing, modeling with three algorithm types, evaluation, and reporting.
-
-| Task | Model | Target |
-|---|---|---|
-| Regression | Linear Regression | `median_house_value` |
-| Classification | Logistic Regression | `high_value` (1 if house value > dataset median, else 0) |
-| Clustering | K-Means | No label (all 13 scaled features) |
-
-## Dataset
-
-- **Name:** California Housing Prices (1990 U.S. Census), from Kaggle
-- **File:** `housing.csv`
-- **Size:** 20,640 rows × 10 columns (13 features after one-hot encoding)
-- **Features:** longitude, latitude, housing_median_age, total_rooms, total_bedrooms, population, households, median_income, ocean_proximity (categorical)
-
-## Preprocessing
-
-1. Filled 207 missing `total_bedrooms` values with the median.
-2. One-Hot Encoded `ocean_proximity`.
-3. Standardized features with `StandardScaler` (fit on the training set only for supervised tasks).
-4. 80% / 20% train-test split with `random_state=42`.
-
-## Results
-
-| Task | Model | Result |
-|---|---|---|
-| Regression | Linear Regression | MSE ≈ 4.91 × 10⁹, **RMSE ≈ $70,061**, **R² = 0.625** |
-| Classification | Logistic Regression | **Accuracy = 83.79%**, Precision 0.83, Recall 0.84 |
-| Clustering | K-Means (K = 5) | **Silhouette Score = 0.361** |
-
-Confusion matrix (test set): TN = 1718, FP = 347, FN = 322, TP = 1741.
-
-### Visualizations
-
-| Elbow Method | K-Means Clusters |
-|---|---|
-| ![Elbow](elbow_method.png) | ![Clusters](kmeans_clusters.png) |
-
-## Repository Structure
-
-```text
+## Folder structure
+```
 ML-Capstone-Project/
-├── ML_Capstone_Project.ipynb
-├── housing.csv
-├── project_report_machine.pdf
-├── elbow_method.png
-├── kmeans_clusters.png
+├── data/
+│   ├── ckd.csv            raw data (UCI, CC BY 4.0)
+│   └── ckd_clean.csv      cleaned data (tabs/spaces removed)
+├── notebooks/
+│   └── ML_Capstone_Notebook.ipynb   full pipeline: EDA, preprocessing, 3 models
+├── results/               figures (fig0-fig7), metrics.json, results_summary.csv
+├── make_report.py         builds project_report.pdf from results/
 ├── requirements.txt
-└── README.md
+├── README.md
+└── project_report.pdf
 ```
 
-## How to Run
+## How to run
+**Google Colab (easiest):** open the notebook link above, then `Runtime > Run all`. The notebook downloads the data by itself.
 
-### Option 1 – Google Colab (easiest)
-Open the [Colab notebook](https://colab.research.google.com/drive/1pXIdQXmVC2CWclSmOsrkLcm6-CwGs_iM?usp=sharing), run the first cell, and upload the repository's `housing.csv` when asked. Then run the remaining cells in order.
-
-### Option 2 – Locally
-
+**Locally:**
 ```bash
-git clone https://github.com/Aboleila-Engineer/ML-Capstone-Project.git
-cd ML-Capstone-Project
-
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-
-jupyter notebook ML_Capstone_Project.ipynb
+cd notebooks
+jupyter nbconvert --to notebook --execute --inplace ML_Capstone_Notebook.ipynb   # or open it in Jupyter and Run All
+cd ..
+python make_report.py              # rebuilds project_report.pdf
 ```
 
-> The first notebook cell uses `google.colab.files.upload()`. When running locally, skip it and load the data with `pd.read_csv("housing.csv")`.
+## Pipeline summary
+1. **Cleaning:** hidden tabs in text cells removed; 1,012 missing cells imputed (median / most frequent) inside a scikit-learn `Pipeline` (no data leakage).
+2. **Encoding and scaling:** One-Hot Encoding for the 10 binary categorical features, `StandardScaler` for the 14 numeric ones.
+3. **EDA:** class distribution, box plots (outliers), correlation heatmap.
+4. **Models:** 80/20 split, seed 42. Regression metrics: MSE, RMSE, R². Classification: accuracy, confusion matrix (TP/FP/TN/FN), precision, recall, F1. Clustering: Elbow method, Silhouette score, cluster plot.
 
-## Conclusions and Next Steps
+## Data source
+Soundarapandian, P., Rubini, L., Eswaran, P. (2015). Chronic Kidney Disease. UCI Machine Learning Repository, dataset 336. CC BY 4.0.
 
-- Linear Regression explains ~62.5% of the variance; `median_income` is the strongest predictor.
-- Logistic Regression separates high- and low-value districts with ~84% accuracy and balanced errors.
-- K-Means assigns the processed records to 5 clusters. Cluster labels are exploratory, not validated market segments.
-- Next steps: Random Forest / Gradient Boosting, feature engineering, PCA, cross-validation.
-
-## Reproducibility note
-
-The notebook begins with a Google Colab upload cell. For local Jupyter use, skip that cell and run from the repository root; the next cell already reads `housing.csv`. Package versions are not pinned. Saved outputs and report results are from the recorded run, not a new benchmark.
+*For study only, not medical advice.*
